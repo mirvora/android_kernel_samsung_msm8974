@@ -1842,7 +1842,9 @@ static void dwc3_start_chg_det(struct dwc3_charger *charger, bool start)
 
 static int dwc3_msm_suspend(struct dwc3_msm *mdwc)
 {
-	struct dwc3 *dwc = platform_get_drvdata(mdwc->dwc3);
+	struct usb_gadget *gadget = (mdwc->otg_xceiv && mdwc->otg_xceiv->otg) ?
+				    mdwc->otg_xceiv->otg->gadget : NULL;
+	struct dwc3 *dwc = gadget ? container_of(gadget, struct dwc3, gadget) : NULL;
 	int ret;
 	bool dcp;
 	bool host_bus_suspend;
