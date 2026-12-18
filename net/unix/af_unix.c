@@ -1490,7 +1490,8 @@ static void unix_destruct_scm(struct sk_buff *skb)
 	/* Alas, it calls VFS */
 	/* So fscking what? fput() had been SMP-safe since the last Summer */
 	scm_destroy(&scm);
-	sock_wfree(skb);
+	if (skb->sk)
+		sock_wfree(skb);
 }
 
 /*
