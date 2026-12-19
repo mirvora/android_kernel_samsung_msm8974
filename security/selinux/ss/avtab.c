@@ -516,6 +516,18 @@ int avtab_read_item(struct avtab *a, void *fp, struct policydb *pol,
 			printk(KERN_ERR "SELinux: avtab: truncated entry\n");
 			return rc;
 		}
+		if (!avtab_android_m_compat && !android_m_compat_optype &&
+		    xperms.specified == AVTAB_XPERMS_NLMSG) {
+			rc = next_entry(&xperms.driver, fp, sizeof(u8));
+			if (!rc)
+				rc = next_entry(buf32, fp, sizeof(u32) *
+						ARRAY_SIZE(xperms.perms.p));
+			if (rc) {
+				printk(KERN_ERR "SELinux: avtab: truncated entry\n");
+				return rc;
+			}
+			return 0;
+		}
 		if (avtab_android_m_compat ||
 			    ((xperms.specified != AVTAB_XPERMS_IOCTLFUNCTION) &&
 			    (xperms.specified != AVTAB_XPERMS_IOCTLDRIVER) &&
