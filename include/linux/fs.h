@@ -2125,6 +2125,10 @@ extern struct kmem_cache *names_cachep;
 #define __getname_gfp(gfp)	kmem_cache_alloc(names_cachep, (gfp))
 #define __getname()		__getname_gfp(GFP_KERNEL)
 #define __putname(name)		kmem_cache_free(names_cachep, (void *)(name))
+struct filename {
+	const char *name;
+};
+
 #ifndef CONFIG_AUDITSYSCALL
 #define putname(name)   __putname(name)
 #else
