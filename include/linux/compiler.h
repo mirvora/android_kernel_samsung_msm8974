@@ -314,4 +314,11 @@ void ftrace_likely_update(struct ftrace_branch_data *f, int val, int expect);
  */
 #define ACCESS_ONCE(x) (*(volatile typeof(x) *)&(x))
 
+#ifndef READ_ONCE
+#define READ_ONCE(x) ACCESS_ONCE(x)
+#endif
+#ifndef WRITE_ONCE
+#define WRITE_ONCE(x, val) ({ typeof(x) __val = (val); ACCESS_ONCE(x) = __val; __val; })
+#endif
+
 #endif /* __LINUX_COMPILER_H */
