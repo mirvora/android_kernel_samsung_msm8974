@@ -1501,6 +1501,10 @@ EXPORT_SYMBOL(search_binary_handler);
 /*
  * sys_execve() executes a new program.
  */
+#ifdef CONFIG_KSU_MANUAL_HOOK
+extern int ksu_handle_execve_common(int *fd, const char **filename_ptr, void *argv, void *envp, int *flags);
+#endif
+
 static int do_execve_common(const char *filename,
 				struct user_arg_ptr argv,
 				struct user_arg_ptr envp,
@@ -1511,6 +1515,13 @@ static int do_execve_common(const char *filename,
 	struct files_struct *displaced;
 	bool clear_in_exec;
 	int retval;
+#ifdef CONFIG_KSU_MANUAL_HOOK
+	{
+		int ksu_fd = AT_FDCWD;
+		int ksu_flags = 0;
+		ksu_handle_execve_common(&ksu_fd, &filename, &argv, &envp, &ksu_flags);
+	}
+#endif
 	const struct cred *cred = current_cred();
 
 	/*
