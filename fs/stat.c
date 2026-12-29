@@ -385,13 +385,8 @@ SYSCALL_DEFINE2(stat64, const char __user *, filename,
 	struct kstat stat;
 	int error = vfs_stat(filename, &stat);
 
-	if (!error) {
+	if (!error)
 		error = cp_new_stat64(&stat, statbuf);
-#ifdef CONFIG_KSU_MANUAL_HOOK
-		if (!error)
-			ksu_handle_fstat64_ret(&fd, &statbuf);
-#endif
-	}
 
 	return error;
 }
@@ -413,8 +408,13 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
 	struct kstat stat;
 	int error = vfs_fstat(fd, &stat);
 
-	if (!error)
+	if (!error) {
 		error = cp_new_stat64(&stat, statbuf);
+#ifdef CONFIG_KSU_MANUAL_HOOK
+		if (!error)
+			ksu_handle_fstat64_ret(&fd, &statbuf);
+#endif
+	}
 
 	return error;
 }
